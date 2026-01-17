@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Fix Pro | نظام إدارة المحل</title>
+    <style>
+        /* تعريف الألوان والسمات */
+        :root {
+            --bg: #ffffff;
+            --txt: #2d3436;
+            --primary: #0984e3;
+            --card: #f5f6fa;
+            --danger: #d63031;
+            --success: #00b894;
+        }
+
+        [data-theme="dark"] {
+            --bg: #1e272e;
+            --txt: #f5f6fa;
+            --card: #2f3640;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--txt);
+            margin: 0;
+            padding: 20px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        /* التصميم العلوي */
+        .admin-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .theme-btn {
+            background: #636e72;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* الأزرار والحقول */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .nav-tabs button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: var(--card);
+            color: var(--txt);
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .nav-tabs button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            background: var(--card);
+            color: var(--txt);
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .main-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* واجهة المدير والزبائن */
+        .device-card {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-right: 5px solid var(--primary);
+            position: relative;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            background: var(--primary);
+            color: white;
+        }
+
+        .del-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            position: absolute;
+            left: 10px;
+            top: 10px;
+        }
+
+        .update-btns {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .update-btns button {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+        }
+
+        #registerSection, #trackSection, #adminSection { display: none; }
+        .show { display: block !important; }
+
+    </style>
+</head>
+<body data-theme="light">
+
+    <button class="admin-btn" onclick="openAdmin()">⚙️</button>
+
+    <button class="theme-btn" onclick="toggleTheme()">🌓 وضع الليل</button>
+
+    <div class="container">
+        <div class="nav-tabs">
+            <button id="tabReg" class="active" onclick="switchView('register')">سجل هاتفك</button>
+            <button id="tabTrack" onclick="switchView('track')">تتبع هاتفي</button>
+        </div>
+
+        <div id="registerSection" class="show">
+            <h2 style="text-align: center;">تسجيل جهاز جديد</h2>
+            <input type="text" id="regName" placeholder="الاسم واللقب">
+            <input type="text" id="regPhone" placeholder="رقم الهاتف">
+            <input type="text" id="regModel" placeholder="نوع الهاتف">
+            <input type="text" id="regIssue" placeholder="نوع المشكل">
+            <button class="main-btn" onclick="handleRegister()">إرسال البيانات ✅</button>
+        </div>
+
+        <div id="trackSection">
+            <h2 style="text-align: center;">تتبع حالة هاتفك</h2>
+            <input type="text" id="trackName" placeholder="اكتب اسمك كما سجلته">
+            <input type="text" id="trackPhone" placeholder="رقم هاتفك">
+            <button class="main-btn" style="background: var(--success);" onclick="handleTrack()">بحث عن الحالة 🔍</button>
+            <div id="trackResult" style="margin-top: 20px;"></div>
+        </div>
+
+        <div id="adminSection">
+            <h2 style="text-align: center; color: var(--danger);">لوحة تحكم المدير 🛡️</h2>
+            <div id="adminDataList"></div>
+            <button class="main-btn" style="background:#636e72" onclick="switchView('register')">الخروج من النظام</button>
+        </div>
+    </div>
+
+    <script>
+        // الكود السري المشفر (Faresdz176)
+        const SECRET_HASH = "RmFyZXNkejE3Ng=="; 
+
+        // جلب البيانات من ذاكرة المتصفح
+        let database = JSON.parse(localStorage.getItem('mobile_fix_db')) || [];
+
+        function switchView(view) {
+            document.getElementById('registerSection').classList.remove('show');
+            document.getElementById('trackSection').classList.remove('show');
+            document.getElementById('adminSection').classList.remove('show');
+            document.getElementById('tabReg').classList.remove('active');
+            document.getElementById('tabTrack').classList.remove('active');
+
+            if(view === 'register') {
+                document.getElementById('registerSection').classList.add('show');
+                document.getElementById('tabReg').classList.add('active');
+            } else if(view === 'track') {
+                document.getElementById('trackSection').classList.add('show');
+                document.getElementById('tabTrack').classList.add('active');
+            } else if(view === 'admin') {
+                document.getElementById('adminSection').classList.add('show');
+            }
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const model = document.getElementById('regModel').value.trim();
+            const issue = document.getElementById('regIssue').value.trim();
+
+            if(!name || !phone) {
+                alert("يرجى إدخال الاسم ورقم الهاتف على الأقل!");
+                return;
+            }
+
+            const newEntry = {
+                id: Date.now(),
+                name: name,
+                phone: phone,
+                model: model,
+                issue: issue,
+                status: "قيد الانتظار ⏳"
+            };
+
+            database.push(newEntry);
+            localStorage.setItem('mobile_fix_db', JSON.stringify(database));
+            alert("تم تسجيل هاتفك بنجاح. شكراً لثقتكم!");
+            location.reload();
+        }
+
+        function handleTrack() {
+            const name = document.getElementById('trackName').value.trim();
+            const phone = document.getElementById('trackPhone').value.trim();
+            const result = database.find(d => d.name === name && d.phone === phone);
+            
+            const display = document.getElementById('trackResult');
+            if(result) {
+                display.innerHTML = `
+                    <div class="device-card">
+                        <p>📱 <b>الجهاز:</b> ${result.model}</p>
+                        <p>📊 <b>الحالة:</b> <span class="status-badge">${result.status}</span></p>
+                    </div>
+                `;
+            } else {
+                display.innerHTML = `<p style="color:red; text-align:center;">❌ لم يتم العثور على بيانات. تأكد من الاسم والرقم.</p>`;
+            }
+        }
+
+        function openAdmin() {
+            const pass = prompt("أدخل كلمة مرور المدير للوصول:");
+            if(btoa(pass) === SECRET_HASH) {
+                switchView('admin');
+                renderAdminData();
+            } else {
+                alert("كلمة مرور خاطئة! لا يمكنك الدخول.");
+            }
+        }
+
+        function renderAdminData() {
+            const list = document.getElementById('adminDataList');
+            if(database.length === 0) {
+                list.innerHTML = "<p style='text-align:center;'>لا توجد طلبات حالياً.</p>";
+                return;
+            }
+
+            list.innerHTML = database.map(d => `
+                <div class="device-card">
+                    <button class="del-btn" onclick="deleteEntry(${d.id})">حذف 🗑️</button>
+                    <p style="margin-top:20px;">👤 <b>الزبون:</b> ${d.name} (${d.phone})</p>
+                    <p>📱 <b>الهاتف:</b> ${d.model}</p>
+                    <p>🛠️ <b>المشكل:</b> ${d.issue}</p>
+                    <p>📊 <b>الحالة:</b> ${d.status}</p>
+                    <div class="update-btns">
+                        <button onclick="updateStatus(${d.id}, 'في التصليح ⚙️')" style="background:#fdcb6e;">قيد التصليح</button>
+                        <button onclick="updateStatus(${d.id}, 'تم التصليح ✅')" style="background:#00b894; color:white;">جاهز</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStatus(id, newStatus) {
+            database = database.map(item => item.id === id ? {...item, status: newStatus} : item);
+            localStorage.setItem('mobile_fix_db', JSON.stringify(database));
+            renderAdminData();
+        }
+
+        function deleteEntry(id) {
+            if(confirm("هل تريد حذف سجل هذا الزبون نهائياً؟")) {
+                database = database.filter(item => item.id !== id);
+                localStorage.setItem('mobile_fix_db', JSON.stringify(database));
+                renderAdminData();
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const current = body.getAttribute('data-theme');
+            body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+        }
+
+    </script>
+</body>
+</html>
